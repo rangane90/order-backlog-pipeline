@@ -2,6 +2,7 @@ import csv
 from datetime import date
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -106,7 +107,8 @@ def test_revised_export_changes_audit_hash(tmp_path):
 
 def test_cli_from_checkout_and_examples(tmp_path):
     result = subprocess.run([sys.executable, "-m", "src.pipeline", "--out", str(tmp_path)],
-                            cwd=ROOT, capture_output=True, check=True, text=True)
+                            cwd=ROOT, capture_output=True, check=True, text=True,
+                            env={**os.environ, "PYTHONIOENCODING": "cp1252"})
     assert "2 delayed line(s)" in result.stdout
     for filename in ("qa_report.json", "planner_exceptions.csv", "weekly_changes.csv", "quarantine.csv"):
         assert (tmp_path / filename).read_bytes() == (ROOT / "reports" / filename).read_bytes()

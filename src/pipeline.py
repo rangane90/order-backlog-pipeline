@@ -217,7 +217,7 @@ def main():
         summary = run(args.fixtures, args.prior, args.current, args.out)
     except InputError as exc:
         parser.exit(2, f"Comparison blocked: {exc}\n")
-    print(f"{summary['prior']} → {summary['current']}: {summary['delayed_lines']} delayed line(s); outputs in {args.out}")
+    print(f"{summary['prior']} to {summary['current']}: {summary['delayed_lines']} delayed line(s); outputs in {args.out}")
 
 
 if __name__ == "__main__":
