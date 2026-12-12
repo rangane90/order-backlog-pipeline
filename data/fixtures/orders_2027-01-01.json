@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "expected_sites": [
+    "SITE-A",
+    "SITE-B"
+  ],
+  "row_count": 10,
+  "scope": "Rheinwerk Industrial / active and retained terminal order lines",
+  "sha256": "761b36f83ca0155ab07962f55ed34e2bec9f4177c75e9ef873dbd0ff36ee808b",
+  "site_row_counts": {
+    "SITE-A": 5,
+    "SITE-B": 5
+  },
+  "snapshot_date": "2027-01-01"
+}

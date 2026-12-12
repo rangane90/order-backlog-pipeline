@@ -1,0 +1,47 @@
+{
+  "current": "2027-01-08",
+  "delayed_lines": 2,
+  "invalid_key_rows": 1,
+  "overdue_open_qty_excluding_unknown": 6,
+  "prior": "2027-01-01",
+  "scope": "Rheinwerk Industrial / active and retained terminal order lines",
+  "snapshots": {
+    "2027-01-01": {
+      "identical_duplicates": 0,
+      "ingested": 10,
+      "quarantined": 0,
+      "site_rows": {
+        "SITE-A": 5,
+        "SITE-B": 5
+      },
+      "source_sha256": "761b36f83ca0155ab07962f55ed34e2bec9f4177c75e9ef873dbd0ff36ee808b",
+      "staged": 10,
+      "staged_open_qty": 50,
+      "superseded": 0
+    },
+    "2027-01-08": {
+      "identical_duplicates": 1,
+      "ingested": 14,
+      "quarantined": 3,
+      "site_rows": {
+        "SITE-A": 8,
+        "SITE-B": 6
+      },
+      "source_sha256": "7ee5537ce7eeeb512678fff25bc11ca809a792c315e5866567cdef6e6d6b6fd1",
+      "staged": 9,
+      "staged_open_qty": 42,
+      "superseded": 1
+    }
+  },
+  "transitions": {
+    "ACCELERATED": 1,
+    "CANCELLED": 1,
+    "DELAYED": 2,
+    "FULFILLED": 1,
+    "NEW": 1,
+    "REOPENED": 1,
+    "UNCHANGED": 1,
+    "UNKNOWN": 2,
+    "UNOBSERVED": 1
+  }
+}

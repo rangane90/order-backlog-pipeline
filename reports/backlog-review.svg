@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title description">
+  <title id="title">Rheinwerk Industrial backlog review</title>
+  <desc id="description">Synthetic comparison of 1 January and 8 January 2027: 2 delayed order lines, 6 overdue open units, and 3 quarantined raw rows. Follow up on 12 units of PART-017 delayed from 8 to 22 January.</desc>
+  <rect width="1000" height="620" rx="26" fill="#121e2c"/>
+  <rect x="36" y="35" width="6" height="83" rx="3" fill="#67d5bc"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="58" y="50" fill="#67d5bc" font-size="16" font-weight="700" letter-spacing="2">RHEINWERK INDUSTRIAL / SYNTHETIC CASE</text>
+    <text x="58" y="92" fill="#fff" font-size="36" font-weight="750">Weekly backlog review</text>
+    <text x="58" y="116" fill="#bdd0e2" font-size="16">1 Jan → 8 Jan 2027 · Complete two-site exports</text>
+    <g fill="#203246">
+      <rect x="36" y="146" width="292" height="96" rx="12"/><rect x="354" y="146" width="292" height="96" rx="12"/><rect x="672" y="146" width="292" height="96" rx="12"/>
+    </g>
+    <g font-size="32" fill="#fff" font-weight="750">
+      <text x="56" y="192">2</text><text x="374" y="192">6</text><text x="692" y="192">3</text>
+    </g>
+    <g fill="#bdd0e2" font-size="16"><text x="56" y="219">Delayed order lines</text><text x="374" y="219">Overdue open units</text><text x="692" y="219">Raw rows quarantined</text></g>
+    <rect x="36" y="265" width="928" height="143" rx="12" fill="#f3f6f8"/>
+    <text x="56" y="296" fill="#17465a" font-size="15" font-weight="700" letter-spacing="1.25">PRIORITY TRACE • SITE-A</text>
+    <text x="56" y="329" fill="#142335" font-size="24" font-weight="750">SO-017 / PART-017 → PO-017 line 1</text>
+    <text x="56" y="356" fill="#30465b" font-size="17">12 units open, planned ship date moved from 8 Jan to 22 Jan (+14 calendar days).</text>
+    <text x="56" y="384" fill="#30465b" font-size="17">Confirm PO recovery with procurement. If unavailable, replan and communicate the promise risk.</text>
+    <text x="36" y="450" fill="#fff" font-size="22" font-weight="700">Data disposition · 8 Jan</text>
+    <rect x="36" y="471" width="928" height="18" rx="9" fill="#30465b"/>
+    <path d="M45 471 H633 V489 H45 A9 9 0 0 1 36 480 A9 9 0 0 1 45 471Z" fill="#67d5bc"/>
+    <rect x="633" y="471" width="66" height="18" fill="#a2c2f4"/>
+    <rect x="699" y="471" width="66" height="18" fill="#f3ca84"/>
+    <path d="M765 471 H955 A9 9 0 0 1 964 480 A9 9 0 0 1 955 489 H765 Z" fill="#ed9da0"/>
+    <g font-size="16" fill="#dde8f3">
+      <circle cx="43" cy="516" r="6" fill="#67d5bc"/><text x="57" y="522">9 staged</text>
+      <circle cx="247" cy="516" r="6" fill="#a2c2f4"/><text x="261" y="522">1 superseded</text>
+      <circle cx="466" cy="516" r="6" fill="#f3ca84"/><text x="480" y="522">1 exact duplicate</text>
+      <circle cx="720" cy="516" r="6" fill="#ed9da0"/><text x="734" y="522">3 quarantined</text>
+    </g>
+    <path d="M36 555 H964" stroke="#30465b" stroke-width="1"/>
+    <text x="36" y="585" fill="#bdd0e2" font-size="15">One prior line was unobserved, not cancelled. No customer, supplier, or employer records are used.</text>
+  </g>
+</svg>

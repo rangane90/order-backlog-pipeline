@@ -1,0 +1,7 @@
+order_id,line_id,site_id,part_id,po_id,po_line_id,previous_status,current_status,previous_plan,current_plan,previous_promise,current_promise,previous_qty,current_qty,delta_days,absolute_shift_days,promise_changed,quantity_changed,reopened,promise_at_risk,overdue,missing_date,transition,next_action
+SO-027,1,SITE-A,PART-044,,,OPEN,OPEN,2027-01-07,2027-01-08,2027-01-07,2027-01-07,6,6,1,1,False,False,False,True,True,False,DELAYED,Review expedite or replan
+SO-017,1,SITE-A,PART-017,PO-017,1,OPEN,OPEN,2027-01-08,2027-01-22,2027-01-08,2027-01-08,12,12,14,14,False,False,False,True,False,False,DELAYED,Review expedite or replan
+SO-029,1,SITE-B,PART-044,,,OPEN,OPEN,2027-01-12,,2027-01-12,2027-01-12,4,4,,,False,False,False,False,False,True,UNKNOWN,Verify source data
+SO-031,1,SITE-A,PART-044,,,CANCELLED,OPEN,2027-01-12,2027-01-12,2027-01-12,2027-01-12,0,3,0,0,False,True,True,False,False,False,REOPENED,Monitor revised plan
+SO-024,1,SITE-B,PART-044,,,OPEN,,2027-01-12,,2027-01-12,,4,,,,False,False,False,False,False,False,UNOBSERVED,Confirm line with owning team
+SO-030,1,SITE-A,PART-044,,,OPEN,,2027-01-12,,2027-01-12,,4,,,,False,False,False,False,False,False,UNKNOWN,Verify source data
