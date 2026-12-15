@@ -40,7 +40,7 @@ Snapshots must be exactly seven calendar days apart and agree on extraction scop
 |---|---|
 | Planner queue, earliest promised date first | [planner_exceptions.csv](reports/planner_exceptions.csv) |
 | One row per order line with movement and independent risk flags | [weekly_changes.csv](reports/weekly_changes.csv) |
-| Dispositions, input hashes, transition counts and overdue quantity | [qa_report.json](reports/qa_report.json) |
+| Dispositions, input hashes, transition counts and reliable current overdue quantity | [qa_report.json](reports/qa_report.json) |
 | Rejected source rows and reasons | [quarantine.csv](reports/quarantine.csv) |
 | SQL model and schemas | [changes.sql](sql/changes.sql) · [Data contract](docs/data-dictionary.md) |
 
@@ -58,6 +58,6 @@ flowchart LR
   G --> H[Planner queue and QA report]
 ```
 
-**Limits.** Cutoffs are UTC, delays are calendar days, and due-today is not overdue. Missing dates are never assumed equal. This demonstration compares one pair at a time; it does not provide orchestration, historical version storage, or a full audit trust chain. The exporter is responsible for a truthful completeness attestation. Do not copy raw QA exports from real systems into a public repo.
+**Limits.** Cutoffs are UTC, delays are calendar days, and due-today is not overdue. Missing dates are never assumed equal. An unknown week-to-week change does not erase reliable current overdue evidence: the primary QA metric is `overdue_open_qty_current_evidence` (see the [data contract](docs/data-dictionary.md) for the legacy metric). This demonstration compares one pair at a time; it does not provide orchestration, historical version storage, or a full audit trust chain. The exporter is responsible for a truthful completeness attestation. Do not copy raw QA exports from real systems into a public repo.
 
 **Data.** Hand-authored synthetic fixture, schema v1; all identifiers and business conditions are fictional. No employer extracts, customer records, or source-system logic are reused. The checked-in report is a visual summary of bundled fixture outputs, not a live report. Locally exercised on Python 3.12.16; CI checks the Windows and Linux paths on GitHub when published.

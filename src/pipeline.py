@@ -6,6 +6,7 @@ import csv
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -37,7 +38,8 @@ def load_day(fixtures: Path, day: date):
     source = fixtures / f"{stem}.csv"
     try:
         meta = json.loads((fixtures / f"{stem}.json").read_text(encoding="utf-8"))
-        digest = sha256(source.read_bytes()).hexdigest()
+        payload = source.read_bytes()
+        digest = sha256(payload).hexdigest()
     except (OSError, ValueError) as exc:
         raise InputError(f"{day}: missing or invalid source/manifest") from exc
     if not isinstance(meta, dict):
@@ -58,7 +60,7 @@ def load_day(fixtures: Path, day: date):
     ):
         raise InputError(f"{day}: incomplete partition manifest")
     try:
-        with source.open(newline="", encoding="utf-8-sig") as handle:
+        with StringIO(payload.decode("utf-8-sig"), newline="") as handle:
             reader = csv.DictReader(handle, strict=True)
             if reader.fieldnames != FIELDS:
                 raise InputError(f"{day}: unexpected CSV header")
@@ -102,6 +104,8 @@ def stage(day, rows):
             row["open_qty"] = int(row["open_qty"])
             if not 0 <= row["open_qty"] <= 2_147_483_647:
                 raise ValueError("quantity outside valid range")
+            if row["status"] in {"FULFILLED", "CANCELLED"} and row["open_qty"] != 0:
+                raise ValueError("terminal status requires zero open quantity")
         except (ValueError, OverflowError) as exc:
             reject(raw | {key: raw[key].strip() for key in ("order_id", "line_id", "source_row_id")}, str(exc))
             continue
@@ -194,11 +198,15 @@ def run(fixtures: Path, prior: date, current: date, out: Path):
             write_csv(temp / "quarantine.csv", con.execute("SELECT * FROM qa_quarantine ORDER BY ALL"))
             statuses = dict(con.execute("SELECT transition,count(*) FROM fct_order_week_change GROUP BY 1").fetchall())
             overdue = con.execute("SELECT coalesce(sum(current_qty),0) FROM fct_order_week_change WHERE overdue AND transition <> 'UNKNOWN'").fetchone()[0]
+            reliable_overdue = con.execute(
+                "SELECT coalesce(sum(current_qty),0) FROM fct_order_week_change WHERE overdue AND NOT current_has_rejection"
+            ).fetchone()[0]
             reporting = {
                 "prior": str(prior), "current": str(current), "scope": first[0]["scope"],
                 "snapshots": snapshot_audit, "transitions": statuses,
                 "invalid_key_rows": con.execute("SELECT count(*) FROM qa_quarantine WHERE order_id='' OR line_id=''").fetchone()[0],
                 "delayed_lines": statuses.get("DELAYED", 0), "overdue_open_qty_excluding_unknown": overdue,
+                "overdue_open_qty_current_evidence": reliable_overdue,
             }
             (temp / "qa_report.json").write_text(json.dumps(reporting, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         for path in sorted(temp.iterdir()):

@@ -1,6 +1,9 @@
 WITH p AS (SELECT * FROM stg_order_snapshot WHERE snapshot_date = $prior),
      c AS (SELECT * FROM stg_order_snapshot WHERE snapshot_date = $current),
-     dq AS (SELECT DISTINCT order_id,line_id FROM qa_quarantine WHERE order_id <> '' AND line_id <> ''),
+     dq AS (
+       SELECT order_id,line_id,bool_or(snapshot_date = $current) AS current_has_rejection
+       FROM qa_quarantine WHERE order_id <> '' AND line_id <> '' GROUP BY order_id,line_id
+     ),
 joined AS (
 SELECT coalesce(c.order_id,p.order_id) AS order_id, coalesce(c.line_id,p.line_id) AS line_id,
        coalesce(c.site_id,p.site_id) AS site_id, coalesce(c.part_id,p.part_id) AS part_id,
@@ -19,6 +22,7 @@ SELECT coalesce(c.order_id,p.order_id) AS order_id, coalesce(c.line_id,p.line_id
 FROM p FULL OUTER JOIN c USING(order_id,line_id)
 )
 SELECT joined.*,
+       coalesce(dq.current_has_rejection,false) AS current_has_rejection,
 CASE
   WHEN dq.order_id IS NOT NULL THEN 'UNKNOWN'
   WHEN current_status IS NULL THEN 'UNOBSERVED'

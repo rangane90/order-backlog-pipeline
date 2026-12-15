@@ -2,6 +2,7 @@
   "current": "2027-01-08",
   "delayed_lines": 2,
   "invalid_key_rows": 1,
+  "overdue_open_qty_current_evidence": 6,
   "overdue_open_qty_excluding_unknown": 6,
   "prior": "2027-01-01",
   "scope": "Rheinwerk Industrial / active and retained terminal order lines",

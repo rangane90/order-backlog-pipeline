@@ -112,3 +112,73 @@ def test_cli_from_checkout_and_examples(tmp_path):
     assert "2 delayed line(s)" in result.stdout
     for filename in ("qa_report.json", "planner_exceptions.csv", "weekly_changes.csv", "quarantine.csv"):
         assert (tmp_path / filename).read_bytes() == (ROOT / "reports" / filename).read_bytes()
+
+
+def revised_input(inputs, day, transform):
+    path = inputs / f"orders_{day}.csv"
+    with path.open(newline="", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        fields, records = reader.fieldnames, list(reader)
+    transform(records)
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(records)
+    manifest_path = path.with_suffix(".json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["sha256"] = sha256(path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+@pytest.mark.parametrize("reject_week, expected", [(None, 6), (A, 6), (B, 0)])
+def test_overdue_uses_current_evidence_even_without_a_comparable_plan(tmp_path, reject_week, expected):
+    inputs = shutil.copytree(FIXTURES, tmp_path / "fixtures")
+    def missing_plan(records):
+        for row in records:
+            if row["order_id"] == "SO-027":
+                row["planned_ship_date"] = ""
+    revised_input(inputs, B, missing_plan)
+    if reject_week:
+        def add_invalid_sibling(records):
+            original = next(row for row in records if row["order_id"] == "SO-027")
+            # Substitute a comparable partition row with an invalid revision of SO-027.
+            replaced = next(row for row in records if row["site_id"] == original["site_id"]
+                            and row["order_id"] != "SO-027" and row["order_id"])
+            replaced.update(order_id="SO-027", line_id=original["line_id"], status="INVALID")
+        revised_input(inputs, reject_week, add_invalid_sibling)
+    out = tmp_path / "out"
+    result = run(inputs, A, B, out)
+    assert result["overdue_open_qty_excluding_unknown"] == 0
+    assert result["overdue_open_qty_current_evidence"] == expected
+    order = rows(out / "weekly_changes.csv")["SO-027"]
+    assert order["transition"] == "UNKNOWN"
+    assert order["current_has_rejection"] == str(reject_week == B)
+
+
+@pytest.mark.parametrize("status", ["FULFILLED", "CANCELLED"])
+def test_terminal_positive_open_quantity_is_quarantined(tmp_path, status):
+    inputs = shutil.copytree(FIXTURES, tmp_path / "fixtures")
+    def invalid_open_balance(records):
+        line = next(row for row in records if row["status"] == status)
+        line["open_qty"] = "100"
+    revised_input(inputs, B, invalid_open_balance)
+    out = tmp_path / "out"
+    result = run(inputs, A, B, out)
+    assert result["snapshots"][str(B)]["staged_open_qty"] == 42
+    quarantine = (out / "quarantine.csv").read_text(encoding="utf-8")
+    assert "terminal status requires zero open quantity" in quarantine
+
+
+def test_manifest_digest_attests_the_bytes_that_are_parsed(tmp_path, monkeypatch):
+    inputs = shutil.copytree(FIXTURES, tmp_path / "fixtures")
+    watched = inputs / f"orders_{B}.csv"
+    real_read = Path.read_bytes
+    def read_then_replace(path):
+        data = real_read(path)
+        if path == watched:
+            path.write_bytes(data.replace(b"2027-01-22", b"2027-01-25"))
+        return data
+    monkeypatch.setattr(Path, "read_bytes", read_then_replace)
+    out = tmp_path / "out"
+    run(inputs, A, B, out)
+    assert rows(out / "weekly_changes.csv")["SO-017"]["delta_days"] == "14"
