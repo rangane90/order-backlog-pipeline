@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 out/
+
+# Downloaded public research input (do not commit)
+/.bpi-cache/

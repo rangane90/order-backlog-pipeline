@@ -2,6 +2,8 @@
 
 [Open the live demo](https://rangane90.github.io/rangane90/backlog/) · [See the full portfolio](https://github.com/rangane90)
 
+> **New public-data companion:** [Month-end procurement receipt evidence](https://rangane90.github.io/rangane90/backlog/real-data/) · [Method and reproduction](real_data/README-case.md). The original PO‑017 demo below remains fictional. The public case uses a separate dataset.
+
 **What moved in the weekly backlog, and which customer commitments need a decision?** A local DuckDB pipeline compares two complete order snapshots, routes suspect data to quarantine, and exports an exception list for a planner. The records are fictional and designed to be checked by hand.
 
 ![Backlog review: two delayed lines, six overdue units, and three rejected source rows; SO-017 moved 14 days](reports/backlog-review.svg)

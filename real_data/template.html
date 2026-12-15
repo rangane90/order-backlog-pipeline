@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase-order receipt evidence | Amit Rangane</title>
+<meta name="description" content="Reconstruct purchase-order line review queues from the real BPI Challenge 2019 event log, without reading future events or confusing receipts with completion.">
+<style>
+:root{color-scheme:light dark;--paper:#f4f6f7;--panel:#fff;--line:#cbd5da;--ink:#172a38;--muted:#415562;--accent:#05624f;--wash:#e0f3ec;--bar:#087c64}
+@media(prefers-color-scheme:dark){:root{--paper:#101820;--panel:#16222b;--line:#40515c;--ink:#f2f7fa;--muted:#b3c5cf;--accent:#97e7cb;--wash:#1b3c35;--bar:#79c5ae}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.53 system-ui,sans-serif}.wrap{width:min(1020px,calc(100% - 32px));margin:auto}nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.95rem;margin-bottom:26px}a{color:var(--accent);text-underline-offset:.2em}a:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.hero{background:#112b3c;color:#f4f9fa;padding:clamp(24px,5vw,47px) 0}.hero a{color:#a1e8d0}.eyebrow,.tag{font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:.80rem}.eyebrow{color:#a0e8ce}h1{font-size:clamp(2rem,6.1vw,4rem);line-height:1.04;letter-spacing:-.05em;max-width:16ch;margin:.2em 0 .35em}.hero p:last-child{max-width:62ch;color:#d9e8ef}.panel{margin:18px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:clamp(15px,3vw,26px)}h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.025em;margin:0 0 .45em}.panel p{color:var(--muted);max-width:72ch}.controls{display:flex;gap:10px 24px;flex-wrap:wrap;margin:15px 0}.controls label{display:block;font-weight:650;margin-bottom:4px}select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:5px 10px;max-width:100%}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}.metrics div{padding:10px 13px;background:var(--wash);border-radius:8px;min-width:0}.metrics dt{font-size:.87rem;color:var(--muted)}.metrics dd{font-size:clamp(1.35rem,4vw,2rem);font-weight:755;margin:0;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.age{list-style:none;padding:0;margin:13px 0}.age li{display:grid;grid-template-columns:7rem minmax(0,1fr) 4.5rem;align-items:center;gap:9px;margin:7px 0}.age strong{text-align:right;font-variant-numeric:tabular-nums}.bar{height:9px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;width:0;height:100%;background:var(--bar)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}table td,table th{padding:8px 6px;border-bottom:1px solid var(--line)}table th{text-align:left}table td:last-child,table thead th:last-child{text-align:right}.foot{padding:7px 0 25px;color:var(--muted);font-size:.93rem}.skip{position:absolute;top:3px;left:5px;transform:translateY(-140%);background:var(--panel);padding:7px}.skip:focus{transform:none;z-index:2}details summary{cursor:pointer;font-weight:650}summary:focus-visible{outline:3px solid var(--accent)}@media(max-width:580px){.metrics{grid-template-columns:1fr}.age li{grid-template-columns:5.8rem minmax(0,1fr) 3.65rem;gap:6px}.wrap{width:calc(100% - 24px)}}
+</style>
+</head>
+<body><a class="skip" href="#main">Skip to receipt analysis</a>
+<header class="hero"><div class="wrap">
+<nav aria-label="Case navigation"><a href="https://rangane90.github.io/rangane90/backlog/">Original fictional backlog demo</a><a href="https://github.com/rangane90/order-backlog-pipeline">Source on GitHub</a></nav>
+<p class="eyebrow">Order backlog pipeline · Published-data companion</p>
+<h1>Rebuild the receipt review queue.</h1>
+<p>What could a procurement analyst have flagged by month-end, without reading later events in the log? This case reconstructs purchase-order line evidence from the BPI Challenge 2019 event log.</p>
+</div></header>
+<main id="main" class="wrap">
+<section class="panel" aria-labelledby="tracking">
+<h2 id="tracking">Review the month-end snapshot</h2>
+<p>Scope: lines with a recorded 2018 creation event and a goods-receipt flag in the published file. Dates are UTC, at end of day. The review queue is an evidence signal, not outstanding quantity or contractual late status.</p>
+<noscript><p>The interactive controls require JavaScript. The companion repository contains the reproducible analysis and latest summary.</p></noscript>
+<div id="interactive" hidden>
+<div class="controls"><div><label for="cutoff">Month-end cutoff</label><select id="cutoff"></select></div><div><label for="threshold">Age threshold for review</label><select id="threshold"><option value="0">All ages</option><option value="30">30 days or more</option><option value="60" selected>60 days or more</option><option value="90">90 days or more</option></select></div></div>
+<dl class="metrics" aria-live="polite">
+<div><dt>Created in scope by cutoff</dt><dd id="created">–</dd></div>
+<div><dt>No logged receipt evidence or reversal, without delete mark</dt><dd id="unlogged">–</dd></div>
+<div><dt id="attention-label">No receipt evidence, 60+ days</dt><dd id="attention">–</dd></div>
+</dl>
+<h3>Age of lines without logged receipt evidence</h3>
+<ul class="age" id="ages"></ul>
+<details open><summary>Evidence reconciliation</summary>
+<table><thead><tr><th scope="col">Mutually exclusive state</th><th scope="col">Lines</th></tr></thead><tbody id="states"></tbody></table>
+</details></div>
+</section>
+<section class="panel" aria-labelledby="method"><h2 id="method">Evidence rules, not delivery status</h2>
+<p>Use explicit creation as the clock start. Replay only observed events up to the selected cutoff. A delete mark gets its own bucket until an explicit reactivation. Any receipt reversal sends a line to reconciliation review, even if a later receipt is logged; the log does not identify which quantity or delivery a reversal settles. Otherwise, a recorded receipt is evidence of at least one receipt event, not of full completion. The aging queue contains lines with neither receipt nor reversal evidence and no active delete mark.</p>
+<p>The file’s goods-receipt flag sets the analysis population; its historical changes are not timestamped. An unlogged receipt is not a cancellation, a stockout, or evidence that a delivery did not occur. No promised date, completed quantity, supplier performance, or original organization is inferred. Raw purchase, employee and vendor identifiers are not shown.</p>
+</section>
+<section class="panel" aria-labelledby="related"><h2 id="related">See the other real-data cases</h2>
+<p>These studies demonstrate related decisions on independent datasets. They are not linked by project or PO IDs.</p>
+<ul><li><a href="https://rangane90.github.io/rangane90/inventory/real-data/">Inventory: stockout warning</a></li><li><a href="https://rangane90.github.io/rangane90/project-controls/real-data/">Project Controls: schedule and cost evidence</a></li></ul>
+</section>
+<footer class="foot">Source: B.F. van Dongen (2019), <a href="https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1">BPI Challenge 2019</a>, 4TU.ResearchData, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source events are transformed into monthly aggregate classifications.</footer>
+</main>
+<script type="application/json" id="report">__REPORT__</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {snapshots}=JSON.parse(byId('report').textContent);
+const cutoff=byId('cutoff'), threshold=byId('threshold');
+const format=new Intl.NumberFormat('en');
+const ages=[['lt30','0–29 days',0],['30to59','30–59 days',30],['60to89','60–89 days',60],['90plus','90+ days',90]];
+const states=[['unlogged','No receipt/reversal and no delete mark'],['evidence','Receipt logged, no reversal or delete mark'],['reversal','Receipt reversal logged, no delete mark'],['delete_mark','Active delete mark observed']];
+for(const row of snapshots) { const opt=document.createElement('option'); opt.value=row.date; opt.textContent=row.date; cutoff.append(opt); }
+const requested=new URLSearchParams(location.search).get('asof');
+cutoff.value=snapshots.some(r=>r.date===requested)?requested:snapshots[snapshots.length-1].date;
+function update(){
+ const row=snapshots.find(r=>r.date===cutoff.value), min=Number(threshold.value);
+ const queued=ages.filter(([, , lower])=>lower>=min).reduce((sum,[key])=>sum+row.age[key],0);
+ byId('created').textContent=format.format(row.created);
+ byId('unlogged').textContent=format.format(row.unlogged);
+ byId('attention').textContent=format.format(queued);
+ byId('attention-label').textContent=min===0?'No receipt evidence, all ages':'No receipt evidence, '+min+'+ days';
+ const nodes=ages.map(([key,label])=>{
+  const li=document.createElement('li'), name=document.createElement('span'), track=document.createElement('span'), fill=document.createElement('i'), count=document.createElement('strong');
+  name.textContent=label;track.className='bar';track.setAttribute('aria-hidden','true');
+  fill.style.width=(row.unlogged ? row.age[key]/row.unlogged*100 : 0)+'%';track.append(fill);
+  count.textContent=format.format(row.age[key]);li.append(name,track,count);return li;
+ });
+ byId('ages').replaceChildren(...nodes);
+ byId('states').replaceChildren(...states.map(([key,label])=>{
+  const tr=document.createElement('tr'), th=document.createElement('th'), td=document.createElement('td');
+  th.scope='row';th.textContent=label;td.textContent=format.format(row[key]);tr.append(th,td);return tr;
+ }));
+ try{const u=new URL(location.href);u.searchParams.set('asof',row.date);history.replaceState(null,'',u);}catch{/* offline file URL may reject updates */}
+}
+cutoff.addEventListener('change',update);threshold.addEventListener('change',update);update();byId('interactive').hidden=false;
+</script>
+</body></html>
